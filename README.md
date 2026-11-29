@@ -25,7 +25,7 @@ Version: 1.0 (schema 1.0, validator 0.1.0). License: Apache-2.0.
 | --- | --- |
 | Input | A SEF 1.0 record or dataset manifest |
 | Output | Valid or invalid, with the error list |
-| Engine | `security-evidence-schema` 0.1.0 |
+| Engine | `validators/validate.py` 0.1.0 |
 | License | Apache-2.0 |
 <!-- phrourios:glance:end -->
 
