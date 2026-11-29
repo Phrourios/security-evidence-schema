@@ -1,0 +1,110 @@
+# Security Evidence Format
+
+One record that ties a finding to its artifact, its evidence, its limits, and the command that
+reproduces it.
+
+Version: 1.0 (schema 1.0, validator 0.1.0). License: Apache-2.0.
+
+## Why
+
+Security tools usually print a verdict. A verdict is not checkable. SEF makes the check possible:
+every record names the engine and version, the artifact hash, the evidence, what the run did not
+test, and how to repeat it.
+
+SEF is an envelope, not a replacement. SARIF, CycloneDX, SPDX, STIX, Sigma, and YARA stay the
+formats for their domains. A SEF record carries the pointer and the provenance.
+
+## Use
+
+```bash
+# Check a record or a manifest
+python3 validators/validate.py record.json
+python3 validators/validate.py --json datasets/manifest.json
+
+# Check everything in a directory
+python3 validators/validate.py examples/*.json
+```
+
+Exit codes: `0` valid, `1` invalid, `2` usage error or missing dependency.
+
+Requires Python 3.11+ and `jsonschema` for validation. Producing a record needs no dependency.
+
+## The record
+
+```json
+{
+  "schema_version": "1.0",
+  "record_id": "patchscope-demo-0001",
+  "project": "patchscope",
+  "analysis": {
+    "engine": "patchscope-diff",
+    "engine_version": "0.1.0",
+    "timestamp": "2026-11-28T21:00:00Z",
+    "environment_hash": "da77...ed99"
+  },
+  "subject": {
+    "type": "artifact-pair",
+    "components": [
+      { "role": "before", "sha256": "94f5..." },
+      { "role": "after",  "sha256": "d466..." }
+    ]
+  },
+  "findings": [
+    {
+      "rule_id": "PS-CHANGE-001",
+      "title": "Bounds check added in parse_header",
+      "severity": "medium",
+      "confidence": 0.7,
+      "status": "requires_review",
+      "evidence": ["ev-0001"]
+    }
+  ],
+  "evidence": [
+    { "id": "ev-0001", "type": "binary_offset", "location": "0x1200", "description": "..." }
+  ],
+  "limitations": ["No crafted input was run; the fix is a hypothesis."],
+  "reproduction": { "command": "patchscope diff a b --json" }
+}
+```
+
+## Rules the validator enforces
+
+The JSON Schema enforces types, enumerations, hash formats, timestamps, and required fields. The
+validator adds three checks the schema cannot express:
+
+1. Evidence ids are unique.
+2. Every evidence id cited by a finding exists.
+3. A finding with status `confirmed` or `likely` cites at least one evidence id.
+
+A record with a finding needs at least one limitation. A record without a limitation is rejected:
+a clean run is not proof of safety.
+
+## Files
+
+| Path | What it is |
+| --- | --- |
+| `schemas/sef-1.0.schema.json` | The record schema, JSON Schema 2020-12 |
+| `schemas/dataset-1.0.schema.json` | Dataset manifest schema |
+| `examples/` | One record per project domain, all valid |
+| `validators/validate.py` | Schema plus semantic checks, `--json` output |
+| `tests/` | Validator tests, no network |
+| `docs/spec.md` | Field reference |
+| `docs/changelog.md` | Version history |
+
+## Versioning
+
+`schema_version` is `MAJOR.MINOR`. MINOR adds optional fields. MAJOR changes meaning, removes a
+field, or makes an optional field required. Consumers pin a major version and reject unknown
+majors.
+
+## Consuming a record
+
+Read `findings` for the answer, `evidence` for the support, `limitations` for the boundary, and
+`analysis.engine_version` before comparing two runs. Two records are only comparable when the
+engine version and the environment hash are recorded.
+
+## Not in scope
+
+- Long-term storage or indexing. Records are files.
+- A server, a database, or a message queue.
+- Domain models. Use the standards listed above.

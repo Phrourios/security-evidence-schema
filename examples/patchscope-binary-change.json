@@ -1,0 +1,109 @@
+{
+  "schema_version": "1.0",
+  "record_id": "patchscope-demo-0001",
+  "project": "patchscope",
+  "analysis": {
+    "engine": "patchscope-diff",
+    "engine_version": "0.1.0",
+    "timestamp": "2026-11-28T21:00:00Z",
+    "environment_hash": "da7783193843bcc52232bbd97647c384ffc951ff21de23a1de2dae40021eed99",
+    "config": {
+      "function_matching": "exact-symbol-then-bytes",
+      "disassembler": "capstone"
+    }
+  },
+  "subject": {
+    "type": "artifact-pair",
+    "name": "example-service 1.4.1 to 1.4.2",
+    "components": [
+      {
+        "role": "before",
+        "sha256": "94f5fe2d390bbbe0a79e6cc00cbbb95297651a6ebd4d69f9a9e2bd60c5d7b96f",
+        "name": "example-service-1.4.1",
+        "format": "ELF",
+        "size_bytes": 184320
+      },
+      {
+        "role": "after",
+        "sha256": "d46606a6faf0fae846fee450c7147410522f2f7b4db8c98f7f0efd93e15b40b8",
+        "name": "example-service-1.4.2",
+        "format": "ELF",
+        "size_bytes": 184576
+      }
+    ]
+  },
+  "findings": [
+    {
+      "rule_id": "PS-CHANGE-001",
+      "title": "Bounds check added in parse_header",
+      "severity": "medium",
+      "confidence": 0.7,
+      "status": "requires_review",
+      "description": "Function parse_header gained a comparison and a branch before the copy. This pattern is consistent with a length check, but the record does not prove it fixes a vulnerability.",
+      "evidence": ["ev-0001", "ev-0002"],
+      "details": {
+        "function": "parse_header",
+        "before_offset": "0x1200",
+        "after_offset": "0x1214",
+        "blocks_before": 6,
+        "blocks_after": 8
+      }
+    },
+    {
+      "rule_id": "PS-CORR-001",
+      "title": "Advisory mentions parse_header in a bounds-check context",
+      "severity": "high",
+      "confidence": 0.4,
+      "status": "unverified",
+      "description": "A vendor advisory for the after version names parse_header. Correlation, not proof. Validation requires a crafted input against the before build in the lab.",
+      "evidence": ["ev-0003"],
+      "details": {
+        "advisory": "VENDOR-2026-0001",
+        "cve": "CVE-0000-00000",
+        "logical_link": "function-name-match"
+      }
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-0001",
+      "type": "binary_offset",
+      "location": "0x1200",
+      "description": "Before build: copy into a fixed buffer with no preceding length comparison."
+    },
+    {
+      "id": "ev-0002",
+      "type": "binary_offset",
+      "location": "0x1214",
+      "description": "After build: cmp, jae and a call to the error path inserted before the copy."
+    },
+    {
+      "id": "ev-0003",
+      "type": "reference",
+      "location": "https://example.invalid/advisories/VENDOR-2026-0001",
+      "description": "Vendor advisory text naming the function, captured 2026-11-28."
+    }
+  ],
+  "limitations": [
+    "Names are inference from symbols and call shape, not from source.",
+    "No crafted input was run against the before build; the fix is a hypothesis.",
+    "CVE identifiers in this example are placeholders and refer to no real record."
+  ],
+  "reproduction": {
+    "command": "patchscope diff example-service-1.4.1 example-service-1.4.2 --json",
+    "inputs": [
+      "example-service-1.4.1",
+      "example-service-1.4.2"
+    ],
+    "expected_output": "Two findings, PS-CHANGE-001 and PS-CORR-001, with offsets 0x1200 and 0x1214.",
+    "runtime_seconds": 3
+  },
+  "details": {
+    "match_summary": {
+      "matched": 412,
+      "changed": 7,
+      "added": 2,
+      "removed": 1
+    }
+  }
+}

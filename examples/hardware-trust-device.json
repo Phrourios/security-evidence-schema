@@ -1,0 +1,86 @@
+{
+  "schema_version": "1.0",
+  "record_id": "hardware-trust-demo-0001",
+  "project": "hardware-trust",
+  "analysis": {
+    "engine": "hardware-trust-audit",
+    "engine_version": "0.1.0",
+    "timestamp": "2026-11-28T21:25:00Z",
+    "environment_hash": "da7783193843bcc52232bbd97647c384ffc951ff21de23a1de2dae40021eed99",
+    "config": {
+      "collectors": ["efi", "secure-boot", "tpm2", "dmidecode"],
+      "write": false
+    }
+  },
+  "subject": {
+    "type": "device",
+    "sha256": "7d1f078e9892ae162b260a8f3ca6f0a2dd5949ca4b4ead56979ce6c87b0ece4d",
+    "name": "workstation-omarchy",
+    "format": "linux-host"
+  },
+  "findings": [
+    {
+      "rule_id": "HT-BOOT-001",
+      "title": "Secure Boot is enabled but the platform key is a vendor default",
+      "severity": "medium",
+      "confidence": 0.8,
+      "status": "requires_review",
+      "description": "Secure Boot is on and the boot chain is measured. The enrolled PK is the motherboard vendor key, so an attacker with the vendor's signed shim can boot a different loader. Whether that matters depends on the threat model.",
+      "evidence": ["ev-0001", "ev-0002"],
+      "details": {
+        "secure_boot": true,
+        "setup_mode": false,
+        "pk_source": "vendor-default",
+        "sbctl_enrolled": false
+      }
+    },
+    {
+      "rule_id": "HT-TPM-002",
+      "title": "TPM present, PCR 7 and PCR 14 values recorded for baseline",
+      "severity": "info",
+      "confidence": 0.95,
+      "status": "confirmed",
+      "description": "TPM 2.0 is present and readable without a password. PCR values were recorded as the first baseline. No policy binds disk encryption to these PCRs yet.",
+      "evidence": ["ev-0003"],
+      "details": {
+        "tpm_version": "2.0",
+        "pcr_bank": "sha256",
+        "pcr_recorded": [0, 4, 7, 14]
+      }
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-0001",
+      "type": "config",
+      "location": "/sys/firmware/efi/efivars/SecureBoot-*",
+      "description": "SecureBoot variable value 1, SetupMode 0."
+    },
+    {
+      "id": "ev-0002",
+      "type": "certificate",
+      "location": "efivar PK",
+      "description": "Platform key subject CN=AMI Test PK, matching the vendor default key list."
+    },
+    {
+      "id": "ev-0003",
+      "type": "log",
+      "location": "tpm2_pcrread sha256:0,4,7,14",
+      "description": "PCR digest values captured read-only at 2026-11-28T21:24Z."
+    }
+  ],
+  "limitations": [
+    "Read-only collection. No boot was interrupted and no measurement was replayed.",
+    "PCR values are a single baseline; no comparison across boots yet.",
+    "SPI flash contents and debug port exposure were not inspected.",
+    "A vendor-default PK is not by itself a vulnerability; the impact depends on the threat model."
+  ],
+  "reproduction": {
+    "command": "sudo hardware-trust audit --json --record out/host.sef.json",
+    "inputs": ["/sys/firmware/efi", "/dev/tpmrm0"],
+    "runtime_seconds": 4
+  },
+  "details": {
+    "bundle_sha256_note": "subject.sha256 is the hash of the collected evidence bundle, not of the machine"
+  }
+}
