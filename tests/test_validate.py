@@ -81,6 +81,18 @@ class RejectionTests(unittest.TestCase):
         self.assertEqual(result.returncode, 1)
         self.assertIn("cites no evidence", result.stdout)
 
+
+    def test_unknown_dataset_kind_fails(self):
+        document = json.loads((EXAMPLES / "dataset-manifest.json").read_text(encoding="utf-8"))
+        document["cases"][0]["kind"] = "probably-bad"
+        handle = tempfile.NamedTemporaryFile("w", suffix=".json", delete=False)
+        json.dump(document, handle)
+        handle.close()
+        self.addCleanup(Path(handle.name).unlink)
+        result = run(handle.name)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("kind", result.stdout)
+
     def test_bad_schema_version_fails(self):
         def change(doc):
             doc["schema_version"] = "2.0"
