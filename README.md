@@ -1,3 +1,14 @@
+<!-- phrourios:header:start -->
+<p align="center"><img src="assets/banner.svg" alt="security-evidence-schema banner" width="100%"></p>
+
+<p align="center">
+  <img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-4FD6CF">
+  <img alt="Python 3.11+" src="https://img.shields.io/badge/python-3.11%2B-3776AB">
+  <img alt="SEF 1.0" src="https://img.shields.io/badge/SEF-1.0-4FD6CF">
+  <img alt="Status: schema_1.0" src="https://img.shields.io/badge/status-schema_1.0-6F7C80">
+</p>
+<!-- phrourios:header:end -->
+
 # Security Evidence Format
 
 One record that ties a finding to its artifact, its evidence, its limits, and the command that
@@ -108,3 +119,19 @@ engine version and the environment hash are recorded.
 - Long-term storage or indexing. Records are files.
 - A server, a database, or a message queue.
 - Domain models. Use the standards listed above.
+<!-- phrourios:standards:start -->
+## Standards and references
+
+- [SARIF 2.1.0](https://docs.oasis-open.org/sarif/sarif/v2.1.0/sarif-v2.1.0.html), Static analysis results.
+- [CycloneDX](https://cyclonedx.org/), Bill of materials.
+- [SPDX](https://spdx.dev/), Software package data exchange.
+- [STIX and TAXII](https://oasis-open.github.io/cti-documentation/), Cyber threat intelligence.
+- [in-toto](https://in-toto.io/), Supply chain attestations.
+<!-- phrourios:standards:end -->
+
+<!-- phrourios:footer:start -->
+## Part of Phrourios Security
+
+Phrourios Security builds security operations you can prove. This project is part of the
+[Phrourios portfolio](https://github.com/Phrourios). Every result carries evidence, limits and a reproduction command.
+<!-- phrourios:footer:end -->
