@@ -9,12 +9,25 @@
 </p>
 <!-- phrourios:header:end -->
 
+
+
 # Security Evidence Format
 
 One record that ties a finding to its artifact, its evidence, its limits, and the command that
 reproduces it.
 
 Version: 1.0 (schema 1.0, validator 0.1.0). License: Apache-2.0.
+
+<!-- phrourios:glance:start -->
+## At a glance
+
+| | |
+| --- | --- |
+| Input | A SEF 1.0 record or dataset manifest |
+| Output | Valid or invalid, with the error list |
+| Engine | `security-evidence-schema` 0.1.0 |
+| License | Apache-2.0 |
+<!-- phrourios:glance:end -->
 
 ## Why
 
