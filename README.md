@@ -25,20 +25,20 @@ test, and how to repeat it.
 SEF is an envelope, not a replacement. SARIF, CycloneDX, SPDX, STIX, Sigma, and YARA stay the
 formats for their domains. A SEF record carries the pointer and the provenance.
 
-## Use
+<!-- phrourios:getting-started:start -->
+## Getting started
+
+The validator requires Python 3.11 or later and `jsonschema`.
 
 ```bash
-# Check a record or a manifest
-python3 validators/validate.py record.json
-python3 validators/validate.py --json datasets/manifest.json
-
-# Check everything in a directory
+python3 -m pip install jsonschema pytest
 python3 validators/validate.py examples/*.json
 ```
 
-Exit codes: `0` valid, `1` invalid, `2` usage error or missing dependency.
+<!-- phrourios:getting-started:end -->
 
-Requires Python 3.11+ and `jsonschema` for validation. Producing a record needs no dependency.
+Exit codes: `0` valid, `1` invalid, `2` usage error or missing dependency. Producing a record needs
+no dependency; validation needs `jsonschema`.
 
 ## The record
 
