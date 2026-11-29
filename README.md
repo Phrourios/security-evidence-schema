@@ -148,3 +148,7 @@ engine version and the environment hash are recorded.
 Phrourios Security builds security operations you can prove. This project is part of the
 [Phrourios portfolio](https://github.com/Phrourios). Every result carries evidence, limits and a reproduction command.
 <!-- phrourios:footer:end -->
+
+## License
+
+Apache-2.0. See `LICENSE`.
