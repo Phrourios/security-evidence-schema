@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0, amended 2026-11-29
+
+- The `$id` of `sef-1.0.schema.json` and `dataset-1.0.schema.json` moved from
+  `https://soteriasecurity.tech/schemas/` to `https://phrourios.com/schemas/`, after the trade name
+  change. No rule changed, and every record that validated before still validates.
+- The `hardware-trust-device.json` example names a neutral host, `workstation-01`.
+
 ## 1.0, 2026-11-28
 
 First version.

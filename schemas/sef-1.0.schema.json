@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://soteriasecurity.tech/schemas/sef-1.0.schema.json",
+  "$id": "https://phrourios.com/schemas/sef-1.0.schema.json",
   "title": "Security Evidence Format record",
   "description": "One finding or observation, tied to artifact identity, evidence, limitations and reproduction steps. SEF is an envelope: domain payloads stay in SARIF, CycloneDX, STIX, Sigma and YARA.",
   "type": "object",

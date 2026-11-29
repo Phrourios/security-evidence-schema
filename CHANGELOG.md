@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Schema `$id` values use `https://phrourios.com/schemas/`.
+- The hardware-trust example uses a neutral host name.
+
 ## [0.1.0] - 2026-11-29
 
 ### Added

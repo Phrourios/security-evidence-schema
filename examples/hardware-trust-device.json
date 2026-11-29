@@ -15,7 +15,7 @@
   "subject": {
     "type": "device",
     "sha256": "7d1f078e9892ae162b260a8f3ca6f0a2dd5949ca4b4ead56979ce6c87b0ece4d",
-    "name": "workstation-omarchy",
+    "name": "workstation-01",
     "format": "linux-host"
   },
   "findings": [
