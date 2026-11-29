@@ -12,8 +12,8 @@ The schema is at 1.0 and the validator at 0.1.0. Only the `main` branch receives
 Use GitHub private vulnerability reporting: open the repository's **Security** tab and choose
 **Report a vulnerability**. Do not open a public issue or discussion.
 
-If you cannot use GitHub, email ttindall@soteriasecurity.tech with "SEF security" in the
-subject. Soteria Security, the project's steward, handles these reports.
+If you cannot use GitHub, email contact@phrourios.com with "SEF security" in the
+subject. Phrourios Security, the project's steward, handles these reports.
 
 Include the affected component and commit or version, reproduction steps, and the expected impact.
 
