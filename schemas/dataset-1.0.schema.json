@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://soteriasecurity.tech/schemas/dataset-1.0.schema.json",
+  "$id": "https://phrourios.com/schemas/dataset-1.0.schema.json",
   "title": "SEF dataset manifest",
   "description": "A research dataset: cases with ground truth, artifact identity, environment and reproduction.",
   "type": "object",
