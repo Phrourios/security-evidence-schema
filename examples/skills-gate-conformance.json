@@ -1,0 +1,75 @@
+{
+  "schema_version": "1.0",
+  "record_id": "skills-gate-demo-0001",
+  "project": "skills-gate",
+  "analysis": {
+    "engine": "skills-gate-capability",
+    "engine_version": "0.1.0",
+    "timestamp": "2026-11-28T21:10:00Z",
+    "environment_hash": "da7783193843bcc52232bbd97647c384ffc951ff21de23a1de2dae40021eed99",
+    "config": {
+      "isolation": "container",
+      "capture": ["filesystem", "process", "network"],
+      "attribution": "direct"
+    }
+  },
+  "subject": {
+    "type": "skill",
+    "sha256": "d01e2ebbaa448d6956789d61c296e936e86625ce5c9eee9bf9871f1ae0382db8",
+    "name": "example-skill",
+    "format": "skill-md"
+  },
+  "findings": [
+    {
+      "rule_id": "SG-CAP-001",
+      "title": "Skill reads SSH key material while declaring project-only file access",
+      "severity": "critical",
+      "confidence": 0.9,
+      "status": "confirmed",
+      "description": "The manifest declares filesystem scope 'project' and network false. During the fixture run the skill opened a file under the home SSH directory. The event is attributed to the skill process, not to the harness.",
+      "evidence": ["ev-0001", "ev-0002"],
+      "details": {
+        "declared": {
+          "filesystem": ["project"],
+          "network": false
+        },
+        "observed": {
+          "filesystem": ["project", "ssh"],
+          "network": false
+        },
+        "attribution": "direct"
+      }
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-0001",
+      "type": "config",
+      "location": "example-skill/capability.yaml:4",
+      "description": "Manifest declares filesystem: [project] and network: false."
+    },
+    {
+      "id": "ev-0002",
+      "type": "event",
+      "location": "capture/fs-events.jsonl:0042",
+      "description": "openat read on $HOME/.ssh/id_ed25519 by the skill process, uid 1000, during the skill's only exec window."
+    }
+  ],
+  "limitations": [
+    "One fixture input only; branches that need a network response were not reached.",
+    "The run proves the observed action came from the skill process, not that a harness library performed it.",
+    "A clean run of this skill would not prove it is safe, only that the tested paths were not taken."
+  ],
+  "reproduction": {
+    "command": "skills-gate capability verify example-skill --fixture fixtures/basic --json",
+    "inputs": ["example-skill/", "fixtures/basic/"],
+    "runtime_seconds": 11
+  },
+  "details": {
+    "verdict": "non_conformant",
+    "violations": [
+      {"type": "filesystem_scope_violation", "resource": "ssh", "evidence": "ev-0002"}
+    ],
+    "untested": ["network", "tool-calls"]
+  }
+}

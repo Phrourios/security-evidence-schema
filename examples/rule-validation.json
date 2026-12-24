@@ -1,0 +1,98 @@
+{
+  "schema_version": "1.0",
+  "record_id": "rule-validation-demo-0001",
+  "project": "rule-validation",
+  "analysis": {
+    "engine": "rule-validation-runner",
+    "engine_version": "0.1.0",
+    "timestamp": "2026-11-28T21:20:00Z",
+    "environment_hash": "da7783193843bcc52232bbd97647c384ffc951ff21de23a1de2dae40021eed99",
+    "config": {
+      "rules": ["sigma/linux/process_creation/proc_creation_lnx_susp_shell.yml"],
+      "cases": 12,
+      "engine_backend": "fixture-evaluator"
+    }
+  },
+  "subject": {
+    "type": "telemetry",
+    "sha256": "ed4f8ca6eb5ccf448af898b52db0c5e9e345fc2b6bcefd77ebc4fcfe4ebfbc89",
+    "name": "rule-validation-demo-corpus",
+    "format": "jsonl",
+    "size_bytes": 48127
+  },
+  "findings": [
+    {
+      "rule_id": "RV-FP-001",
+      "title": "Rule fires on a benign case: cron wrapper starts a shell",
+      "severity": "medium",
+      "confidence": 0.9,
+      "status": "confirmed",
+      "description": "The rule matches a benign scheduled maintenance wrapper that runs sh -c. The negative case exists to catch exactly this pattern. The rule needs a parent or user condition.",
+      "evidence": ["ev-0001", "ev-0002"],
+      "details": {
+        "case_id": "case-0009",
+        "case_kind": "benign",
+        "rule_id": "proc_creation_lnx_susp_shell",
+        "expected": "no detection",
+        "observed": "detection"
+      }
+    },
+    {
+      "rule_id": "RV-FN-002",
+      "title": "Rule misses a positive case: shell spawned with a renamed argv[0]",
+      "severity": "medium",
+      "confidence": 0.8,
+      "status": "confirmed",
+      "description": "The positive case renames the shell binary. The rule keys on image name, so it does not match. Coverage gap recorded, not repaired in this run.",
+      "evidence": ["ev-0003"],
+      "details": {
+        "case_id": "case-0007",
+        "case_kind": "synthetic-malicious",
+        "rule_id": "proc_creation_lnx_susp_shell",
+        "expected": "detection",
+        "observed": "no detection"
+      }
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-0001",
+      "type": "rule",
+      "location": "sigma/linux/process_creation/proc_creation_lnx_susp_shell.yml",
+      "description": "Rule as tested, image-endswith sh/bash/zsh, no parent condition."
+    },
+    {
+      "id": "ev-0002",
+      "type": "telemetry",
+      "location": "cases/case-0009/events.jsonl:2",
+      "description": "Benign case: cron runs maintenance.sh, which spawns /bin/sh -c 'rotate logs'."
+    },
+    {
+      "id": "ev-0003",
+      "type": "telemetry",
+      "location": "cases/case-0007/events.jsonl:4",
+      "description": "Positive case: exec of /tmp/.cache/kworker with argv[0] kworker, shell behavior unchanged."
+    }
+  ],
+  "limitations": [
+    "Fixture evaluator only: no Windows event log, no live sensor.",
+    "12 cases in total; the false-positive rate from this run has no statistical weight.",
+    "Rule coverage is reported for one rule family, not for the whole Sigma corpus."
+  ],
+  "reproduction": {
+    "command": "rule-validation run --rules rules/ --cases cases/ --report out/summary.json",
+    "inputs": ["rules/", "cases/"],
+    "runtime_seconds": 2
+  },
+  "details": {
+    "totals": {
+      "cases": 12,
+      "true_positives": 4,
+      "false_negatives": 1,
+      "true_negatives": 6,
+      "false_positives": 1
+    },
+    "precision": 0.8,
+    "recall": 0.8
+  }
+}

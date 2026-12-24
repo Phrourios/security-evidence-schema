@@ -1,0 +1,99 @@
+{
+  "schema_version": "1.0",
+  "record_id": "firmware-sentinel-demo-0001",
+  "project": "firmware-sentinel",
+  "analysis": {
+    "engine": "firmware-sentinel-lineage",
+    "engine_version": "0.1.0",
+    "timestamp": "2026-11-28T21:15:00Z",
+    "environment_hash": "da7783193843bcc52232bbd97647c384ffc951ff21de23a1de2dae40021eed99",
+    "config": {
+      "extractors": ["binwalk", "unblob"],
+      "sbom": "cyclonedx-1.5"
+    }
+  },
+  "subject": {
+    "type": "artifact-pair",
+    "name": "Device Model A firmware 1.0 to 1.1",
+    "components": [
+      {
+        "role": "before",
+        "sha256": "eb77347e29dad13511c78b8d5fd721b2b8d0dfe07e5195f036a61a138ecf3d1b",
+        "name": "model-a-1.0.bin",
+        "format": "squashfs",
+        "size_bytes": 33554432
+      },
+      {
+        "role": "after",
+        "sha256": "cd1cbfcdbd8cecd19ee89d70f498c8097105f865bc5aea8564c1b4def1ce081d",
+        "name": "model-a-1.1.bin",
+        "format": "squashfs",
+        "size_bytes": 34078720
+      }
+    ]
+  },
+  "findings": [
+    {
+      "rule_id": "FS-LIN-001",
+      "title": "OpenSSL jumped from 1.1.1 to 3.0.13 between releases",
+      "severity": "info",
+      "confidence": 0.95,
+      "status": "confirmed",
+      "description": "Package inventory shows libssl 1.1.1w in the before image and 3.0.13 in the after image.",
+      "evidence": ["ev-0001"],
+      "details": {
+        "package": "libssl",
+        "before": "1.1.1w",
+        "after": "3.0.13"
+      }
+    },
+    {
+      "rule_id": "FS-TRUST-004",
+      "title": "New embedded certificate added and signature chain changed",
+      "severity": "high",
+      "confidence": 0.6,
+      "status": "requires_review",
+      "description": "The after image carries one certificate that is absent from the before image. The firmware signature block also changed shape. Vendor confirmation is needed before calling this an intended rotation.",
+      "evidence": ["ev-0002", "ev-0003"],
+      "details": {
+        "certificate_count_before": 3,
+        "certificate_count_after": 4,
+        "signature_block_changed": true
+      }
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-0001",
+      "type": "package",
+      "location": "rootfs/usr/lib/libssl.so.3",
+      "description": "CycloneDX component libssl@3.0.13 found in the after image only."
+    },
+    {
+      "id": "ev-0002",
+      "type": "certificate",
+      "location": "rootfs/etc/ssl/certs/vendor-ota.pem",
+      "description": "Certificate with subject CN=vendor-ota, valid 2026-10-01 to 2031-09-29, absent from the before image."
+    },
+    {
+      "id": "ev-0003",
+      "type": "binary_offset",
+      "location": "0x40",
+      "description": "Footer signature header changed from 2 entries to 3 entries; the signing key id is unchanged."
+    }
+  ],
+  "limitations": [
+    "Extraction ran offline on two images; the device was not booted.",
+    "Certificate trust was not chained to a vendor root; that needs the vendor's published root list.",
+    "The signature block change is observed, not verified: no public key check was possible."
+  ],
+  "reproduction": {
+    "command": "firmware-sentinel lineage model-a-1.0.bin model-a-1.1.bin --sbom cyclonedx --json",
+    "inputs": ["model-a-1.0.bin", "model-a-1.1.bin"],
+    "runtime_seconds": 96
+  },
+  "details": {
+    "lineage_node": "Device Model A / 1.1",
+    "untested": ["boot-chain", "otp-fuses", "runtime-services"]
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "schema_version": "1.0",
+  "record_id": "malcap-demo-0001",
+  "project": "malcap",
+  "analysis": {
+    "engine": "malcap-behavior",
+    "engine_version": "0.1.0",
+    "timestamp": "2026-11-28T21:05:00Z",
+    "environment_hash": "da7783193843bcc52232bbd97647c384ffc951ff21de23a1de2dae40021eed99",
+    "config": {
+      "telemetry": ["process", "file", "network"],
+      "ruleset": "malcap-core-2026.11"
+    }
+  },
+  "subject": {
+    "type": "binary",
+    "sha256": "558c8fabd6b91857c0b2de75ea68b40b2595d57eb0d99d67930267c059361c61",
+    "name": "case-0001.bin",
+    "format": "ELF",
+    "size_bytes": 17408
+  },
+  "findings": [
+    {
+      "rule_id": "MC-BEH-014",
+      "title": "Process writes a copy of itself outside the run directory",
+      "severity": "high",
+      "confidence": 0.85,
+      "status": "confirmed",
+      "description": "The subject opened its own executable, wrote 17408 bytes to a second path, and set the executable bit. The second path is outside the analysis run directory.",
+      "evidence": ["ev-0001", "ev-0002"],
+      "mitre_attack": ["T1036.005"],
+      "details": {
+        "process_tree": ["case-0001.bin (pid 1204)", "cp (pid 1205)"],
+        "written_path": "run/tmp/stage2.bin"
+      }
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-0001",
+      "type": "event",
+      "location": "telemetry/process.jsonl:14",
+      "description": "execve of case-0001.bin, parent shell, uid 1000."
+    },
+    {
+      "id": "ev-0002",
+      "type": "telemetry",
+      "location": "telemetry/file.jsonl:57",
+      "description": "openat write on run/tmp/stage2.bin, 17408 bytes, mode set to 0755."
+    }
+  ],
+  "limitations": [
+    "One run only, no repeat to measure variance.",
+    "Network namespace was offline; network behavior was not observed.",
+    "The artifact is a synthetic fixture built for the benchmark, not a real sample."
+  ],
+  "reproduction": {
+    "command": "malcap run --case case-0001 --record runs/case-0001.sef.json",
+    "inputs": ["datasets/artifacts/case-0001.bin"],
+    "runtime_seconds": 6
+  },
+  "details": {
+    "dataset": "malcap-behavior-v0",
+    "case_id": "case-0001"
+  }
+}

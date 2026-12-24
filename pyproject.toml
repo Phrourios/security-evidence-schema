@@ -1,0 +1,74 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "phrour-sef"
+version = "1.0.0"
+description = "Validate and canonical-hash Security Evidence Format (SEF) 1.0 records"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{ name = "Phrourios Security" }]
+keywords = ["security", "evidence", "json-schema", "sef", "provenance"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Information Technology",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Topic :: Security",
+]
+# Validation only; the package import, canonical hashing and CLI help work without it.
+dependencies = ["jsonschema>=4.20"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "build", "twine"]
+
+[project.scripts]
+sef-validate = "phrour_sef:main"
+
+[project.urls]
+Homepage = "https://phrourios.com"
+Source = "https://github.com/Phrourios/security-evidence-schema"
+Issues = "https://github.com/Phrourios/security-evidence-schema/issues"
+Changelog = "https://github.com/Phrourios/security-evidence-schema/blob/master/CHANGELOG.md"
+Schemas = "https://phrourios.com/schemas/sef-1.0.schema.json"
+
+[tool.hatch.build.targets.wheel]
+packages = ["phrour_sef"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"schemas" = "phrour_sef/schemas"
+
+[tool.hatch.build.targets.sdist]
+include = [
+  "/AGENTS.md",
+  "/CHANGELOG.md",
+  "/CITATION.cff",
+  "/CODE_OF_CONDUCT.md",
+  "/CONTRIBUTING.md",
+  "/LICENSE",
+  "/NOTICE",
+  "/README.md",
+  "/ROADMAP.md",
+  "/SECURITY.md",
+  "/TRADEMARK.md",
+  "/VISION.md",
+  "/docs",
+  "/examples",
+  "/phrour_sef",
+  "/pyproject.toml",
+  "/schemas",
+  "/validators",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

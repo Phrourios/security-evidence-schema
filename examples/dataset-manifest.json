@@ -1,0 +1,48 @@
+{
+  "dataset": "malcap-behavior-v0",
+  "version": "0.1.0",
+  "created": "2026-12-01",
+  "license": "CC-BY-4.0",
+  "description": "Example manifest shape for the MalCap behavioral benchmark. Two cases, no real samples.",
+  "cases": [
+    {
+      "case_id": "case-0001",
+      "kind": "synthetic-malicious",
+      "artifact_sha256": "558c8fabd6b91857c0b2de75ea68b40b2595d57eb0d99d67930267c059361c61",
+      "artifact_ref": "artifacts/case-0001.bin",
+      "environment_hash": "sha256:da7783193843bcc52232bbd97647c384ffc951ff21de23a1de2dae40021eed99",
+      "expected": {
+        "detections": ["MC-BEH-014"],
+        "notes": "Self-copy outside the run directory"
+      },
+      "observed": {
+        "record": "records/case-0001.sef.json",
+        "detections": ["MC-BEH-014"],
+        "false_positives": []
+      },
+      "reproduction": {
+        "command": "malcap run --case case-0001",
+        "runtime_seconds": 6
+      },
+      "provenance": {
+        "author": "operator",
+        "created": "2026-12-01",
+        "source": "synthetic generator, harmless by construction"
+      }
+    },
+    {
+      "case_id": "case-0002",
+      "kind": "benign",
+      "artifact_sha256": "ed4f8ca6eb5ccf448af898b52db0c5e9e345fc2b6bcefd77ebc4fcfe4ebfbc89",
+      "artifact_ref": "artifacts/case-0002.bin",
+      "expected": {
+        "detections": [],
+        "notes": "Writes one file in its own directory and exits"
+      },
+      "provenance": {
+        "author": "operator",
+        "created": "2026-12-01"
+      }
+    }
+  ]
+}
